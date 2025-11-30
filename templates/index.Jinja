@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Damietta Weather AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="glass-container">
+        
+        <header>
+            <h4>AI Weather Predictor</h4>
+            <h1>Damietta, Egypt</h1>
+        </header>
+
+        {% if prediction %}
+        <div class="prediction-card {{ prediction['css_class'] }}">
+            <div class="status-badge">{{ date }}</div>
+            <div class="weather-icon">{{ prediction['icon'] }}</div>
+            <h2 class="weather-text">{{ prediction['label'] }}</h2>
+        </div>
+
+        <div class="content-grid">
+            
+            <div class="chart-box">
+                <h3>Feature Analysis</h3>
+                <canvas id="weatherChart"></canvas>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <span>Cloud Cover</span>
+                    <strong>{{ features['cloudcover'] }}%</strong>
+                </div>
+                <div class="metric-item">
+                    <span>Precipitation</span>
+                    <strong>{{ features['precipcover'] }}%</strong>
+                </div>
+                <div class="metric-item">
+                    <span>Humidity</span>
+                    <strong>{{ features['humidity'] }}%</strong>
+                </div>
+                <div class="metric-item">
+                    <span>Solar Rad.</span>
+                    <strong>{{ features['solarradiation'] }}</strong>
+                </div>
+                <div class="metric-item">
+                    <span>Wind Dir.</span>
+                    <strong>{{ features['winddir'] }}°</strong>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="error-msg">
+            <p>No data available for this date. Please try another.</p>
+        </div>
+        {% endif %}
+
+        <div class="search-box">
+            <p>Check another date</p>
+            <form method="POST">
+                <input type="date" name="date" required>
+                <button type="submit">Classify</button>
+            </form>
+            <a href="/" class="reset-link">Back to Live View</a>
+        </div>
+
+    </div>
+
+    {% if prediction and features %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const chartElement = document.getElementById('weatherChart');
+            
+            if (chartElement) {
+                const ctx = chartElement.getContext('2d');
+                
+                // استقبال البيانات من بايثون بطريقة نظيفة
+                const weatherData = [
+                    {{ features['cloudcover'] | default(0) }},
+                    {{ features['precipcover'] | default(0) }},
+                    {{ features['humidity'] | default(0) }},
+                    {{ features['solarradiation'] | default(0) }},
+                    {{ features['winddir'] | default(0) }}
+                ];
+
+                new Chart(ctx, {
+                    type: 'bar', 
+                    data: {
+                        labels: ['Clouds (%)', 'Rain (%)', 'Humidity (%)', 'Solar (W/m²)', 'Wind (°)'],
+                        datasets: [{
+                            label: 'Weather Metrics',
+                            data: weatherData,
+                            backgroundColor: [
+                                'rgba(255, 255, 255, 0.8)',
+                                'rgba(54, 162, 235, 0.8)',
+                                'rgba(75, 192, 192, 0.8)',
+                                'rgba(255, 206, 86, 0.8)',
+                                'rgba(153, 102, 255, 0.8)'
+                            ],
+                            borderColor:'rgba(255, 255, 255, 1)',
+                            borderWidth:1,
+                            borderRadius:10,
+                            barPercentage:0.6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff',
+                                padding: 10,
+                                cornerRadius: 8,
+                                displayColors: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: 'white',
+                                    font: { family: "'Poppins', sans-serif" }
+                                }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    color: 'white',
+                                    font: { family: "'Poppins', sans-serif" }
+                                }
+                            }
+                        },
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeOutQuart'
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+    {% endif %}
+
+</body>
+</html>

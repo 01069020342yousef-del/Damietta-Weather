@@ -1,0 +1,6 @@
+Flask
+pandas
+requests
+joblib
+scikit-learn
+gunicorn
